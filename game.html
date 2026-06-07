@@ -12,12 +12,11 @@ h1{font-size:24px;margin:18px 0 24px;color:#f0c040;text-align:center}
 h2{font-size:18px;margin-bottom:14px;color:#f0c040;text-align:center}
 .card{background:#1e2d4a;border-radius:14px;padding:16px;margin:10px 0;width:100%;text-align:center}
 .btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;max-width:300px;padding:14px 20px;border:none;border-radius:12px;font-size:17px;cursor:pointer;font-weight:bold;transition:.15s;color:#fff;margin:8px 0;min-height:50px;touch-action:manipulation}
-.btn:active{transform:scale(0.96);opacity:0.9}
+.btn:active{transform:scale(0.96)}
 .btn-gold{background:#d4a030;color:#111}
 .btn-red{background:#c0392b}
 .btn-gray{background:#2a3a5c;color:#ccc}
 .btn-sm{padding:10px 16px;font-size:14px;min-height:40px;border-radius:8px;width:auto}
-.btn-small{padding:8px 14px;font-size:13px;min-height:36px;border-radius:8px}
 .menu-btn{background:#1e2d4a;border:2px solid #2a3a5c;flex-direction:row;justify-content:flex-start;padding:16px;border-radius:14px;font-size:18px;gap:12px}
 .menu-btn .icon{font-size:32px;width:44px;text-align:center}
 .menu-btn:active{border-color:#d4a030}
@@ -31,34 +30,33 @@ canvas{display:block;margin:0 auto;border-radius:8px;touch-action:manipulation}
 .bg-red{background:#c0392b}
 .bg-black{background:#1a1a1a;border:1px solid #555}
 .bg-white{background:#f0f0f0;color:#333}
-.rps-btn{width:70px;height:70px;border-radius:50%;border:3px solid #2a3a5c;background:#1e2d4a;font-size:32px;cursor:pointer;touch-action:manipulation}
+.rps-btn{width:70px;height:70px;border-radius:50%;border:3px solid #2a3a5c;background:#1e2d4a;font-size:32px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .rps-btn:active{background:#2a3a5c;transform:scale(0.9)}
 .rps-btn.sel{background:#d4a030;border-color:#d4a030}
 .note{color:#888;font-size:12px;margin-top:6px}
-#connStatus{font-size:13px;color:#888}
-.opponent-indicator{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
-.online{background:#2ecc71}
-.offline{background:#e74c3c}
+#debugInfo{font-size:11px;color:#555;text-align:center;margin-top:4px;word-break:break-all}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="screen-menu">
-    <h1>🎮 联机小游戏</h1>
+    <h1>联机小游戏</h1>
     <p style="color:#888;margin-bottom:16px">两人对战 · 无需注册 · 点开即玩</p>
     <button class="btn menu-btn" onclick="app.showCreate('rps')"><span class="icon">✊</span>石头剪刀布</button>
     <button class="btn menu-btn" onclick="app.showCreate('gomoku')"><span class="icon">⚫</span>五子棋</button>
     <button class="btn menu-btn" onclick="app.showCreate('chess')"><span class="icon">🏮</span>中国象棋</button>
     <button class="btn btn-gray" onclick="app.showJoin()" style="margin-top:16px">🔗 加入朋友的房间</button>
+    <div id="debugInfo"></div>
   </div>
 
   <div id="screen-create" class="hidden" style="width:100%">
     <h2 id="createTitle"></h2>
     <div class="card">
-      <p id="connStatus">正在生成房间...</p>
+      <p id="connStatus" style="color:#f0c040">⏳ 正在生成房间...</p>
       <div class="code" id="roomCode" style="display:none">----</div>
       <button class="copy-btn hidden" id="copyBtn" onclick="app.copyCode()">📋 复制房间号发给朋友</button>
       <p class="note hidden" id="waitNote">等待朋友加入...</p>
+      <p class="note" id="debugNote" style="font-size:11px;color:#555"></p>
     </div>
     <button class="btn btn-gray btn-sm" onclick="app.backMenu()">返回</button>
   </div>
@@ -67,12 +65,13 @@ canvas{display:block;margin:0 auto;border-radius:8px;touch-action:manipulation}
     <h2>加入房间</h2>
     <div class="card">
       <p style="margin-bottom:10px">输入朋友分享的房间号</p>
-      <input class="code" id="joinCode" style="background:#16213e;border:2px solid #2a3a5c;border-radius:10px;width:180px;text-align:center;font-size:28px;letter-spacing:6px;outline:none;color:#f0c040" maxlength="6" placeholder="------">
-      <p style="margin-top:10px;color:#666;font-size:13px">6位房间号（字母+数字）</p>
+      <input class="code" id="joinCode" style="background:#16213e;border:2px solid #2a3a5c;border-radius:10px;width:180px;text-align:center;font-size:28px;letter-spacing:6px;outline:none;color:#f0c040;text-transform:uppercase" maxlength="6" placeholder="------" autocomplete="off">
+      <p style="margin-top:10px;color:#666;font-size:13px">6位房间号</p>
     </div>
     <button class="btn btn-gold" onclick="app.doJoin()">加入</button>
     <button class="btn btn-gray btn-sm" onclick="app.backMenu()">返回</button>
-    <p id="joinError" style="color:#e74c3c;margin-top:8px;font-size:14px;display:none"></p>
+    <p id="joinError" style="color:#e74c3c;margin-top:8px;font-size:14px;display:none;text-align:center"></p>
+    <p id="joinDebug" style="font-size:11px;color:#555;text-align:center;margin-top:4px"></p>
   </div>
 
   <div id="screen-game" class="hidden" style="width:100%">
@@ -80,106 +79,164 @@ canvas{display:block;margin:0 auto;border-radius:8px;touch-action:manipulation}
     <div id="gameCanvas" style="text-align:center;margin:4px 0"></div>
     <div class="game-row" id="gameBtns" style="margin-top:6px"></div>
     <button class="btn btn-red btn-sm" onclick="app.quitGame()" style="margin-top:8px">退出</button>
+    <div id="debugInfo2" style="font-size:11px;color:#555;text-align:center;margin-top:4px"></div>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <script>
-// ==================== P2P 联机引擎 ====================
-const PEER_SERVERS = [
-  { host: '0.peerjs.com', port: 443, secure: true },
-];
+// ==================== 调试工具 ====================
+function debug(elId, msg) {
+  const el = document.getElementById(elId);
+  if (el) el.textContent = msg;
+  console.log('[Game]', msg);
+}
 
+// ==================== P2P 引擎 ====================
 class P2PEngine {
   constructor() {
     this.peer = null;
     this.conn = null;
-    this.onMsg = null;
-    this.onOpen = null;
-    this.onClose = null;
-    this.onPeerJoin = null;
+    this._onMsg = null;
+    this._connReady = false;
+    this._pendingMessages = [];
   }
 
+  get onMsg() { return this._onMsg; }
+  set onMsg(fn) { this._onMsg = fn; }
+
   createRoom(onReady) {
-    const code = this._genCode();
+    const code = _genCode();
     this._initPeer(code, () => {
       this.myId = code;
+      debug('debugNote', '房间已创建，等待连接...');
       onReady(code);
+    }, (c) => {
+      // on connection from guest
+      this.conn = c;
+      this._setupConn();
+      debug('debugNote', '✅ 对手已连接！');
+      this._flushPending();
     });
   }
 
   joinRoom(code, onReady) {
-    this._initPeer(code + '-G', () => {
-      setTimeout(() => {
-        this.conn = this.peer.connect(code, { reliable: true });
-        this._setupConn();
+    this._initPeer(code + '_G', () => {
+      debug('joinDebug', '正在连接到房间...');
+      const c = this.peer.connect(code, { reliable: true, serialization: 'json' });
+      this.conn = c;
+      c.on('open', () => {
+        debug('joinDebug', '✅ 连接成功！');
+        this._connReady = true;
+        this._flushPending();
         onReady();
-      }, 1000);
-    });
-  }
-
-  _genCode() {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let code = '';
-    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-    return code;
-  }
-
-  _initPeer(id, onOpen) {
-    // try servers in order
-    const tryServer = (idx) => {
-      if (idx >= PEER_SERVERS.length) {
-        // all failed, notify
-        if (this.onClose) this.onClose();
-        return;
-      }
-      const srv = PEER_SERVERS[idx];
-      try {
-        this.peer = new Peer(id, {
-          host: srv.host, port: srv.port, secure: srv.secure,
-          debug: 0,
-          config: {
-            iceServers: [
-              { urls: 'stun:stun.l.google.com:19302' },
-              { urls: 'stun:stun1.l.google.com:19302' },
-              { urls: 'stun:stun.miwifi.com:3478' },
-            ]
-          }
-        });
-        this.peer.on('open', () => onOpen());
-        this.peer.on('connection', (c) => {
-          this.conn = c;
-          this._setupConn();
-          if (this.onPeerJoin) this.onPeerJoin();
-        });
-        this.peer.on('error', () => {
-          if (idx + 1 < PEER_SERVERS.length) tryServer(idx + 1);
-        });
-        this.peer.on('disconnected', () => {
-          if (idx + 1 < PEER_SERVERS.length) tryServer(idx + 1);
-        });
-      } catch (e) {
-        if (idx + 1 < PEER_SERVERS.length) tryServer(idx + 1);
-      }
-    };
-    tryServer(0);
-  }
-
-  _setupConn() {
-    this.conn.on('data', (d) => { if (this.onMsg) this.onMsg(d); });
-    this.conn.on('close', () => { if (this.onClose) this.onClose(); });
+      });
+      c.on('data', (d) => {
+        debug('debugInfo2', '收到数据: ' + JSON.stringify(d).slice(0, 50));
+        if (this._onMsg) this._onMsg(d);
+      });
+      c.on('close', () => {
+        debug('debugInfo2', '⚠️ 连接断开');
+        if (this._onClose) this._onClose();
+      });
+      c.on('error', (e) => {
+        debug('joinDebug', '连接错误: ' + e.type);
+      });
+    }, null);
   }
 
   send(data) {
-    if (this.conn && this.conn.open) {
-      this.conn.send(data);
+    debug('debugInfo2', '发送: ' + JSON.stringify(data).slice(0, 50));
+    if (this.conn && this._connReady) {
+      try {
+        this.conn.send(data);
+        return true;
+      } catch(e) {
+        debug('debugInfo2', '发送失败: ' + e.message);
+        return false;
+      }
+    } else {
+      debug('debugInfo2', '连接未就绪，暂存消息');
+      this._pendingMessages.push(data);
+      return false;
+    }
+  }
+
+  _flushPending() {
+    if (this._pendingMessages.length > 0) {
+      debug('debugInfo2', '发送暂存消息(' + this._pendingMessages.length + '条)');
+      const msgs = [...this._pendingMessages];
+      this._pendingMessages = [];
+      msgs.forEach(d => this.send(d));
+    }
+  }
+
+  _setupConn() {
+    this._connReady = true;
+    this.conn.on('data', (d) => {
+      debug('debugInfo2', '收到: ' + JSON.stringify(d).slice(0, 50));
+      if (this._onMsg) this._onMsg(d);
+    });
+    this.conn.on('close', () => {
+      this._connReady = false;
+      debug('debugInfo2', '⚠️ 连接断开');
+    });
+    this.conn.on('error', (e) => {
+      debug('debugInfo2', '连接错误: ' + e.type);
+    });
+  }
+
+  _initPeer(id, onOpen, onConn) {
+    try {
+      this.peer = new Peer(id, {
+        host: '0.peerjs.com', port: 443, secure: true, debug: 0,
+        config: {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun.miwifi.com:3478' },
+            { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+            { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+            { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' },
+          ],
+          iceCandidatePoolSize: 2,
+        }
+      });
+      this.peer.on('open', () => {
+        debug('debugNote', '信令服务器已连接');
+        onOpen();
+      });
+      if (onConn) {
+        this.peer.on('connection', (c) => {
+          debug('debugNote', '收到对方连接');
+          onConn(c);
+        });
+      }
+      this.peer.on('error', (e) => {
+        debug('debugNote', 'P2P错误: ' + e.type);
+      });
+      this.peer.on('disconnected', () => {
+        debug('debugNote', '信令断开，重连中...');
+        if (this.peer) this.peer.reconnect();
+      });
+    } catch(e) {
+      debug('debugNote', '初始化失败: ' + e.message);
     }
   }
 
   destroy() {
     if (this.conn) { this.conn.close(); this.conn = null; }
     if (this.peer) { this.peer.destroy(); this.peer = null; }
+    this._connReady = false;
+    this._pendingMessages = [];
   }
+}
+
+function _genCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
 }
 
 // ==================== 主程序 ====================
@@ -203,30 +260,22 @@ class App {
     this.isHost = true;
     this.show('create');
     const names = {rps:'石头剪刀布',gomoku:'五子棋',chess:'中国象棋'};
-    document.getElementById('createTitle').textContent = '🏮 ' + names[type];
+    document.getElementById('createTitle').textContent = names[type];
     document.getElementById('roomCode').style.display = 'none';
     document.getElementById('copyBtn').classList.add('hidden');
     document.getElementById('waitNote').classList.add('hidden');
-    document.getElementById('connStatus').textContent = '正在生成房间...';
+    document.getElementById('connStatus').textContent = '⏳ 正在生成房间...';
+    document.getElementById('debugNote').textContent = '';
 
     this.p2p = new P2PEngine();
-    this.p2p.onPeerJoin = () => {
-      document.getElementById('connStatus').textContent = '✅ 对手已加入！';
-      document.getElementById('waitNote').classList.add('hidden');
-      setTimeout(() => this.startGame(), 500);
-    };
-    this.p2p.onClose = () => {
-      if (this.game) {
-        document.getElementById('gameStatus').textContent = '对手断开连接';
-        document.getElementById('connStatus').textContent = '❌ 连接断开';
-      }
-    };
+    this.p2p.onMsg = (d) => { this._handleMsg(d); };
+
     this.p2p.createRoom((code) => {
       document.getElementById('roomCode').style.display = '';
       document.getElementById('roomCode').textContent = code;
       document.getElementById('copyBtn').classList.remove('hidden');
       document.getElementById('waitNote').classList.remove('hidden');
-      document.getElementById('connStatus').textContent = '房间已创建';
+      document.getElementById('connStatus').textContent = '📡 等待朋友加入';
     });
   }
 
@@ -235,6 +284,7 @@ class App {
     this.show('join');
     document.getElementById('joinCode').value = '';
     document.getElementById('joinError').style.display = 'none';
+    document.getElementById('joinDebug').textContent = '';
   }
 
   doJoin() {
@@ -248,37 +298,31 @@ class App {
     this.gameType = null;
 
     this.p2p = new P2PEngine();
-    this.p2p.onMsg = (d) => {
-      if (d.type === 'game_info') {
-        this.gameType = d.game;
-        this.isHost = false;
-        this.startGame();
-      } else if (this.game) {
-        this.game.onMsg(d);
-      }
-    };
-    this.p2p.onClose = () => {
-      if (this.game) document.getElementById('gameStatus').textContent = '对手断开连接';
-    };
+    this.p2p.onMsg = (d) => { this._handleMsg(d); };
 
     this.p2p.joinRoom(code, () => {
-      // connected, wait for host to send game info
-      setTimeout(() => {
-        if (!this.gameType) {
-          document.getElementById('joinError').textContent = '连接超时，请检查房间号';
-          document.getElementById('joinError').style.display = '';
-        }
-      }, 5000);
+      debug('joinDebug', '等待房主确认游戏类型...');
     });
+  }
+
+  _handleMsg(d) {
+    // 统一消息处理
+    if (d.type === 'game_info') {
+      this.gameType = d.game;
+      this.isHost = false;
+      this.startGame();
+    } else if (this.game) {
+      this.game.onMsg(d);
+    }
   }
 
   startGame() {
     this.show('game');
+    this.p2p.onMsg = (d) => { if (this.game) this.game.onMsg(d); };
+
     if (this.isHost) {
-      // tell guest what game we're playing
       this.p2p.send({ type: 'game_info', game: this.gameType });
     }
-    this.p2p.onMsg = (d) => { if (this.game) this.game.onMsg(d); };
 
     const gtype = this.gameType;
     if (!gtype) return;
@@ -302,11 +346,12 @@ class App {
   copyCode() {
     const code = document.getElementById('roomCode').textContent;
     navigator.clipboard.writeText(code).then(() => {
-      const el = document.getElementById('connStatus');
-      el.textContent = '✅ 已复制！发给朋友';
-      setTimeout(() => el.textContent = '房间已创建', 2000);
+      document.getElementById('connStatus').textContent = '✅ 已复制！发给朋友';
+      setTimeout(() => {
+        document.getElementById('connStatus').textContent = '📡 等待朋友加入';
+      }, 2000);
     }).catch(() => {
-      prompt('手动复制房间号：', code);
+      prompt('手动复制：', code);
     });
   }
 
@@ -322,14 +367,13 @@ class RPSGame {
     this.myMove = null;
     this.oppMove = null;
     this.scores = { me: 0, opp: 0 };
-    this.round = 0;
     this.build();
   }
 
   build() {
     this.app.canvasContainer().innerHTML = `
       <div class="card" style="text-align:center">
-        <p id="rpsVs" style="margin-bottom:8px;color:#888">你是 ${this.app.isHost?'房主':'客方'}</p>
+        <p style="margin-bottom:8px;color:#888">你是 ${this.app.isHost?'房主':'客方'}</p>
         <div id="rpsScore" style="font-size:14px;color:#888;margin-bottom:8px">0 - 0</div>
         <div id="rpsResult" style="font-size:22px;margin:10px 0;min-height:30px"></div>
         <div style="display:flex;justify-content:center;gap:12px">
@@ -347,7 +391,9 @@ class RPSGame {
     if (this.myMove) return;
     this.myMove = choice;
     document.querySelectorAll('.rps-btn').forEach(b => b.classList.remove('sel'));
-    document.querySelectorAll('.rps-btn').forEach(b => { if (b.textContent.includes(this._emoji(choice))) b.classList.add('sel'); });
+    document.querySelectorAll('.rps-btn').forEach(b => {
+      if (b.textContent.includes({'石头':'🪨','剪刀':'✂️','布':'📄'}[choice])) b.classList.add('sel');
+    });
     this.app.p2p.send({ type: 'rps', move: choice });
     this.app.setStatus('已出拳，等待对手...');
     if (this.oppMove) this._judge();
@@ -364,12 +410,12 @@ class RPSGame {
   _judge() {
     const m = this.myMove, o = this.oppMove;
     let result;
+    const map = {'石头':'🪨','剪刀':'✂️','布':'📄'};
     if (m === o) result = '平局！';
     else if ((m==='石头'&&o==='剪刀')||(m==='剪刀'&&o==='布')||(m==='布'&&o==='石头'))
-      { result = '你赢了！🎉'; this.scores.me++; }
+      { result = '你赢了！'; this.scores.me++; }
     else { result = '你输了'; this.scores.opp++; }
-    document.getElementById('rpsResult').textContent =
-      `你:${this._emoji(m)}  vs  ${this._emoji(o)}  ${result}`;
+    document.getElementById('rpsResult').textContent = `你:${map[m]}  vs  ${map[o]}  ${result}`;
     document.getElementById('rpsScore').textContent = `${this.scores.me} - ${this.scores.opp}`;
     this.myMove = null; this.oppMove = null;
     this.app.setStatus(result);
@@ -381,8 +427,6 @@ class RPSGame {
     document.getElementById('rpsResult').textContent = '';
     this.app.setStatus('请出拳！');
   }
-
-  _emoji(c) { return {'石头':'🪨','剪刀':'✂️','布':'📄'}[c]; }
 }
 
 // ==================== 五子棋 ====================
@@ -390,18 +434,21 @@ class GomokuGame {
   constructor(app) {
     this.app = app;
     this.isHost = app.isHost;
-    this.myTurn = this.isHost;
+    this.myPlayer = this.isHost ? 1 : 2;
+    this.currentPlayer = 1;
     this.SIZE = 15;
-    this.board = [];
-    for (let y = 0; y < this.SIZE; y++) { this.board[y] = new Array(this.SIZE).fill(0); }
+    this.board = Array.from({length: this.SIZE}, () => new Array(this.SIZE).fill(0));
+    this.gameOver = false;
     this.build();
-    this.app.setStatus(this.myTurn ? '轮到你了！请落子（黑棋）' : '你是白棋，等待对手落子');
+    this.app.setStatus(this.myTurn() ? '轮到你了！(黑棋)' : '你是白棋，等待对手');
   }
+
+  myTurn() { return this.currentPlayer === this.myPlayer && !this.gameOver; }
 
   build() {
     this.app.canvasContainer().innerHTML = '';
     this.app.setButtons(`
-      <button class="btn btn-sm btn-gray" onclick="app.game.app.p2p.send({type:'gomoku_reset'})">🔄 重新开始</button>`);
+      <button class="btn btn-sm btn-gray" onclick="app.game.resetGame()">🔄 重新开始</button>`);
     this.cs = Math.min(30, Math.floor((Math.min(window.innerWidth - 36, 480) - 30) / this.SIZE));
     this.pad = 14;
     this.w = this.cs * this.SIZE + this.pad * 2;
@@ -429,35 +476,36 @@ class GomokuGame {
   }
 
   _click(e) {
-    if (!this.myTurn) return;
+    if (!this.myTurn()) return;
     const r = this.canvas.getBoundingClientRect();
     const sx = this.w / r.width, sy = this.w / r.height;
     const mx = (e.clientX - r.left) * sx, my = (e.clientY - r.top) * sy;
     const gx = Math.round((mx - this.pad) / this.cs), gy = Math.round((my - this.pad) / this.cs);
     if (gx < 0 || gx >= this.SIZE || gy < 0 || gy >= this.SIZE) return;
     if (this.board[gy][gx] !== 0) return;
-    this._place(gx, gy, this.isHost ? 1 : 2);
+    this._doPlace(gx, gy);
+    this.app.p2p.send({ type: 'gomoku', x: gx, y: gy });
   }
 
-  _place(x, y, player) {
+  _doPlace(x, y) {
+    const player = this.currentPlayer;
     this.board[y][x] = player;
     this._drawStone(x, y, player);
-    this.myTurn = false;
-    this.app.p2p.send({ type: 'gomoku', x, y, player });
-    // check win
     const line = this._checkWin(x, y, player);
     if (line) {
       this._drawWinLine(line);
-      const won = (this.isHost && player === 1) || (!this.isHost && player === 2);
+      this.gameOver = true;
+      const won = player === this.myPlayer;
       this.app.setStatus(won ? '🎉 你赢了！' : '😞 你输了');
-      this.myTurn = false;
       return;
     }
     if (this.board.every(r => r.every(c => c !== 0))) {
-      this.app.setStatus('平局！');
+      this.gameOver = true;
+      this.app.setStatus('平局！棋盘已满');
       return;
     }
-    this.app.setStatus('等待对手落子...');
+    this.currentPlayer = player === 1 ? 2 : 1;
+    this.app.setStatus(this.myTurn() ? '轮到你了！' : '等待对手落子...');
   }
 
   _drawStone(x, y, player) {
@@ -495,27 +543,19 @@ class GomokuGame {
 
   onMsg(d) {
     if (d.type === 'gomoku') {
-      this.board[d.y][d.x] = d.player;
-      this._drawStone(d.x, d.y, d.player);
-      const line = this._checkWin(d.x, d.y, d.player);
-      if (line) {
-        this._drawWinLine(line);
-        const won = (this.isHost && d.player === 2) || (!this.isHost && d.player === 1);
-        this.app.setStatus(won ? '🎉 你赢了！' : '😞 你输了');
-        return;
-      }
-      if (this.board.every(r => r.every(c => c !== 0))) {
-        this.app.setStatus('平局！'); return;
-      }
-      this.myTurn = true;
-      this.app.setStatus('轮到你了！请落子');
+      this._doPlace(d.x, d.y);
     } else if (d.type === 'gomoku_reset') {
-      for (let y = 0; y < this.SIZE; y++) this.board[y].fill(0);
-      this.ctx.clearRect(0, 0, this.w, this.w);
-      this._drawBoard();
-      this.myTurn = this.isHost;
-      this.app.setStatus(this.myTurn ? '新一局！请落子' : '新一局！等待对手');
+      this.resetGame();
     }
+  }
+
+  resetGame() {
+    this.board = Array.from({length: this.SIZE}, () => new Array(this.SIZE).fill(0));
+    this.currentPlayer = 1;
+    this.gameOver = false;
+    this.ctx.clearRect(0, 0, this.w, this.w);
+    this._drawBoard();
+    this.app.setStatus(this.myTurn() ? '新一局！请落子' : '新一局！等待对手');
   }
 }
 
@@ -526,16 +566,18 @@ class ChessGame {
     this.isHost = app.isHost;
     this.myColor = this.isHost ? '红' : '黑';
     this.turnColor = '红';
-    this.myTurn = this.isHost;
     this.CELL = 42;
     this.SX = 24; this.SY = 24;
     this.selected = null;
     this.moves = [];
     this.pieces = {};
+    this.gameOver = false;
     this._initPieces();
     this.build();
-    this.app.setStatus(this.myTurn ? '轮到你了！请走棋（红方）' : '你是黑方，等待对手走棋');
+    this.app.setStatus(this.myTurn() ? '轮到你了！(红方)' : '你是黑方，等待对手');
   }
+
+  myTurn() { return this.turnColor === this.myColor && !this.gameOver; }
 
   _initPieces() {
     const layout = [
@@ -554,7 +596,7 @@ class ChessGame {
   build() {
     this.app.canvasContainer().innerHTML = '';
     this.app.setButtons(`
-      <button class="btn btn-sm btn-gray" onclick="app.game.app.p2p.send({type:'chess_reset'})">🔄 重新开始</button>`);
+      <button class="btn btn-sm btn-gray" onclick="app.game.resetGame()">🔄 重新开始</button>`);
     this.W = 8 * this.CELL + this.SX * 2;
     this.H = 9 * this.CELL + this.SY * 2;
     this.canvas = document.createElement('canvas');
@@ -562,7 +604,6 @@ class ChessGame {
     const scale = Math.min((window.innerWidth - 30) / this.W, 1);
     this.canvas.style.width = (this.W * scale) + 'px';
     this.canvas.style.height = (this.H * scale) + 'px';
-    this.scale = scale;
     this.app.canvasContainer().appendChild(this.canvas);
     this.ctx = this.canvas.getContext('2d');
     this._redraw();
@@ -588,20 +629,17 @@ class ChessGame {
     ctx.textAlign = 'center';
     ctx.fillText('楚河      汉界', sx + 4*c, sy + 4.5*c + 5);
 
-    // highlight
-    if (this.selected) {
+    if (this.selected && !this.gameOver) {
       const [sx2, sy2] = this.selected;
       const cx = this.SX + sx2 * c, cy = this.SY + sy2 * c;
       ctx.strokeStyle = '#00aa00'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(cx, cy, c/2-3, 0, 6.28); ctx.stroke();
       ctx.fillStyle = 'rgba(0,200,0,0.3)';
       this.moves.forEach(([mx, my]) => {
-        ctx.beginPath();
-        ctx.arc(this.SX + mx*c, this.SY + my*c, 6, 0, 6.28); ctx.fill();
+        ctx.beginPath(); ctx.arc(this.SX + mx*c, this.SY + my*c, 6, 0, 6.28); ctx.fill();
       });
     }
 
-    // pieces
     for (const [k, v] of Object.entries(this.pieces)) {
       const [x, y] = k.split(',').map(Number);
       const [color, name] = v;
@@ -614,20 +652,20 @@ class ChessGame {
     }
   }
 
-  _getMoves(x, y, pieces) {
-    const p = pieces[`${x},${y}`];
+  _getMoves(x, y) {
+    const p = this.pieces[`${x},${y}`];
     if (!p) return [];
     const [color, name] = p;
     const moves = [];
     const inB = (nx, ny) => nx>=0&&nx<=8&&ny>=0&&ny<=9;
-    const canA = (nx, ny) => { const t = pieces[`${nx},${ny}`]; return !t || t[0] !== color; };
+    const canA = (nx, ny) => { const t = this.pieces[`${nx},${ny}`]; return !t || t[0] !== color; };
 
     if (name === '車') {
       for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
         for (let s = 1; s < 10; s++) {
           const nx = x+dx*s, ny = y+dy*s;
           if (!inB(nx, ny)) break;
-          const t = pieces[`${nx},${ny}`];
+          const t = this.pieces[`${nx},${ny}`];
           if (!t) moves.push([nx, ny]);
           else { if (t[0]!==color) moves.push([nx, ny]); break; }
         }
@@ -636,7 +674,7 @@ class ChessGame {
       const legs = [[0,-1,-1,-2],[0,-1,1,-2],[1,0,2,-1],[1,0,2,1],
                     [0,1,1,2],[0,1,-1,2],[-1,0,-2,1],[-1,0,-2,-1]];
       for (const [lx, ly, dx, dy] of legs) {
-        if (pieces[`${x+lx},${y+ly}`]) continue;
+        if (this.pieces[`${x+lx},${y+ly}`]) continue;
         const nx = x+dx, ny = y+dy;
         if (inB(nx, ny) && canA(nx, ny)) moves.push([nx, ny]);
       }
@@ -644,36 +682,31 @@ class ChessGame {
       const eyes = [[1,-1,2,-2],[-1,-1,-2,-2],[1,1,2,2],[-1,1,-2,2]];
       const [rMin, rMax] = color === '黑' ? [0, 4] : [5, 9];
       for (const [ex, ey, dx, dy] of eyes) {
-        if (pieces[`${x+ex},${y+ey}`]) continue;
+        if (this.pieces[`${x+ex},${y+ey}`]) continue;
         const nx = x+dx, ny = y+dy;
         if (inB(nx, ny) && ny>=rMin && ny<=rMax && canA(nx, ny)) moves.push([nx, ny]);
       }
     } else if (name === '士' || name === '仕') {
-      const px = [3,4,5];
-      const py = color === '黑' ? [0,1,2] : [7,8,9];
+      const px = [3,4,5], py = color === '黑' ? [0,1,2] : [7,8,9];
       for (const [dx, dy] of [[1,1],[-1,-1],[1,-1],[-1,1]]) {
         const nx = x+dx, ny = y+dy;
         if (px.includes(nx) && py.includes(ny) && canA(nx, ny)) moves.push([nx, ny]);
       }
     } else if (name === '將' || name === '帥') {
-      const px = [3,4,5];
-      const py = color === '黑' ? [0,1,2] : [7,8,9];
+      const px = [3,4,5], py = color === '黑' ? [0,1,2] : [7,8,9];
       for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
         const nx = x+dx, ny = y+dy;
         if (px.includes(nx) && py.includes(ny) && canA(nx, ny)) moves.push([nx, ny]);
       }
-      // flying general
       const opp = color==='黑'?'红':'黑';
       let oppKing = null;
-      for (const [k, v] of Object.entries(pieces)) {
-        if (v[0]===opp && (v[1]==='將'||v[1]==='帥')) {
-          oppKing = k.split(',').map(Number); break;
-        }
+      for (const [k, v] of Object.entries(this.pieces)) {
+        if (v[0]===opp && (v[1]==='將'||v[1]==='帥')) { oppKing = k.split(',').map(Number); break; }
       }
       if (oppKing && oppKing[0]===x) {
         let blocked = false;
         for (let ty = Math.min(y, oppKing[1])+1; ty < Math.max(y, oppKing[1]); ty++) {
-          if (pieces[`${x},${ty}`]) { blocked=true; break; }
+          if (this.pieces[`${x},${ty}`]) { blocked=true; break; }
         }
         if (!blocked) moves.push(oppKing);
       }
@@ -682,13 +715,13 @@ class ChessGame {
         for (let s = 1; s < 10; s++) {
           const nx = x+dx*s, ny = y+dy*s;
           if (!inB(nx, ny)) break;
-          const t = pieces[`${nx},${ny}`];
+          const t = this.pieces[`${nx},${ny}`];
           if (!t) moves.push([nx, ny]);
           else {
             for (let s2 = s+1; s2 < 10; s2++) {
               const nx2 = x+dx*s2, ny2 = y+dy*s2;
               if (!inB(nx2, ny2)) break;
-              const t2 = pieces[`${nx2},${ny2}`];
+              const t2 = this.pieces[`${nx2},${ny2}`];
               if (t2) { if (t2[0]!==color) moves.push([nx2, ny2]); break; }
             }
             break;
@@ -708,7 +741,7 @@ class ChessGame {
   }
 
   _click(e) {
-    if (!this.myTurn) return;
+    if (!this.myTurn()) return;
     const rect = this.canvas.getBoundingClientRect();
     const sx = this.W / rect.width, sy = this.H / rect.height;
     const mx = (e.clientX - rect.left) * sx, my = (e.clientY - rect.top) * sy;
@@ -718,6 +751,7 @@ class ChessGame {
     if (this.selected) {
       if (this.moves.some(([mx, my]) => mx === gx && my === gy)) {
         this._doMove(this.selected[0], this.selected[1], gx, gy);
+        this.app.p2p.send({ type: 'chess', sx: this.selected[0], sy: this.selected[1], dx: gx, dy: gy });
         this.selected = null; this.moves = [];
         this._redraw();
         return;
@@ -726,7 +760,7 @@ class ChessGame {
     const p = this.pieces[`${gx},${gy}`];
     if (p && p[0] === this.myColor) {
       this.selected = [gx, gy];
-      this.moves = this._getMoves(gx, gy, this.pieces);
+      this.moves = this._getMoves(gx, gy);
       this._redraw();
     }
   }
@@ -734,24 +768,21 @@ class ChessGame {
   _doMove(sx, sy, dx, dy) {
     const k = `${sx},${sy}`;
     const piece = this.pieces[k];
-    const captured = this.pieces[`${dx},${dy}`];
     delete this.pieces[k];
     this.pieces[`${dx},${dy}`] = piece;
-    // simple check detection (check if king is captured)
-    this.myTurn = false;
-    this.app.p2p.send({ type: 'chess', sx, sy, dx, dy });
+    this.turnColor = this.turnColor === '红' ? '黑' : '红';
+    this._redraw();
 
-    // check if opponent king captured
     const oppColor = this.myColor === '红' ? '黑' : '红';
     let kingAlive = false;
     for (const [k, v] of Object.entries(this.pieces)) {
       if (v[0] === oppColor && (v[1] === '將' || v[1] === '帥')) { kingAlive = true; break; }
     }
     if (!kingAlive) {
+      this.gameOver = true;
       this.app.setStatus('🎉 你赢了！将死对方');
-      this.myTurn = false;
     } else {
-      this.app.setStatus('等待对手走棋...');
+      this.app.setStatus(this.myTurn() ? '轮到你了！' : '等待对手走棋...');
     }
   }
 
@@ -761,28 +792,33 @@ class ChessGame {
       const piece = this.pieces[k];
       delete this.pieces[k];
       this.pieces[`${d.dx},${d.dy}`] = piece;
+      this.turnColor = this.turnColor === '红' ? '黑' : '红';
       this.selected = null; this.moves = [];
       this._redraw();
 
-      // check if my king captured
       let kingAlive = false;
       for (const [k, v] of Object.entries(this.pieces)) {
         if (v[0] === this.myColor && (v[1] === '將' || v[1] === '帥')) { kingAlive = true; break; }
       }
       if (!kingAlive) {
+        this.gameOver = true;
         this.app.setStatus('😞 你输了，被将死');
       } else {
-        this.myTurn = true;
-        this.app.setStatus('轮到你了！请走棋');
+        this.app.setStatus(this.myTurn() ? '轮到你了！' : '等待对手走棋...');
       }
     } else if (d.type === 'chess_reset') {
-      this.pieces = {};
-      this._initPieces();
-      this.selected = null; this.moves = [];
-      this.myTurn = this.isHost;
-      this._redraw();
-      this.app.setStatus(this.myTurn ? '新一局！请走棋' : '新一局！等待对手');
+      this.resetGame();
     }
+  }
+
+  resetGame() {
+    this.pieces = {};
+    this._initPieces();
+    this.selected = null; this.moves = [];
+    this.turnColor = '红';
+    this.gameOver = false;
+    this._redraw();
+    this.app.setStatus(this.myTurn() ? '新一局！请走棋' : '新一局！等待对手');
   }
 }
 
